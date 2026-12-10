@@ -4,7 +4,7 @@ A turn-based, lane-based tower-defense game written in Java with a JavaFX interf
 
 > Built as a university course project at the German University in Cairo.
 > This is the **original version** of the game, kept as it was submitted (plus one UI fix, see below).
-> A remastered version with original artwork is available as [Titan Lane Defense](https://github.com/AbdullahMoSalem/Titan-Lane-Defense).
+> A remastered version with original artwork is available as [Titan Lane Defense](https://github.com/AbdullahMoSalem/Titan-Lane-Defense-Remastered).
 
 ## Screenshots
 
