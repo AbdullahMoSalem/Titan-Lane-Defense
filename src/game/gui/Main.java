@@ -42,6 +42,9 @@ import javafx.stage.Stage;
 public class Main extends Application{
 
 	public boolean Diff;
+	// Redraws the battlefield (titans, lost lanes, side panel) after any turn,
+	// whether the turn came from Pass Turn or from buying a weapon.
+	private Runnable refreshBattlefield = () -> {};
 	
 	//Wall Start at X:-335
 	//Lanes Start at X:815
@@ -417,11 +420,8 @@ public class Main extends Application{
         laneView3.setLayoutX(525);
         laneView3.setLayoutY(-400);
         
-        passTurn.setOnAction(new EventHandler<ActionEvent>() {
-	    	public void handle(ActionEvent event) { 
-	    		if(!X.isGameOver()&&!X.getLanes().isEmpty()) {
-	    			X.passTurn();
-	    			ArrayList<Lane> lanesAfter = new ArrayList<>(X.getOriginalLanes());
+        refreshBattlefield = () -> {
+	    	ArrayList<Lane> lanesAfter = new ArrayList<>(X.getOriginalLanes());
 					PassTurnAnime(lanesAfter, laneViews);
 					checkLostLanes(lanesAfter,laneViews);
 		    		leftSide1.setText("Score: "+X.getScore()+"\nTurn: "+X.getNumberOfTurns()+"\nPhase: "+X.getBattlePhase()+"\nResources: "+X.getResourcesGathered());
@@ -429,6 +429,16 @@ public class Main extends Application{
 		    		leftSide3.setText("Lane 2"+"\nDanger Level: "+lane2.getDangerLevel()+"\nWall 2 Health: "+lane2.getLaneWall().getCurrentHealth()+"/\n"+lane2.getLaneWall().getBaseHealth()+"("+((100*lane2.getLaneWall().getCurrentHealth())/lane2.getLaneWall().getBaseHealth())+"%)");
 		    		leftSide4.setText("Lane 3"+"\nDanger Level: "+lane3.getDangerLevel()+"\nWall 3 Health: "+lane3.getLaneWall().getCurrentHealth()+"/\n"+lane3.getLaneWall().getBaseHealth()+"("+((100*lane3.getLaneWall().getCurrentHealth())/lane3.getLaneWall().getBaseHealth())+"%)");
 		    		
+	    	if (X.isGameOver() || X.getLanes().isEmpty()) {
+	    		GameOver(primaryStage, X.getScore());
+	    	}
+        };
+
+        passTurn.setOnAction(new EventHandler<ActionEvent>() {
+	    	public void handle(ActionEvent event) { 
+	    		if(!X.isGameOver()&&!X.getLanes().isEmpty()) {
+	    			X.passTurn();
+	    			refreshBattlefield.run();
 	    		}else {
 	    			try {
 	    				GameOver(primaryStage, X.getScore());
@@ -689,11 +699,8 @@ public class Main extends Application{
         laneView5.setLayoutX(525);
         laneView5.setLayoutY(-800);
         
-        passTurn.setOnAction(new EventHandler<ActionEvent>() {
-	    	public void handle(ActionEvent event) { 
-	    		if(!X.isGameOver()&&!X.getLanes().isEmpty()) {
-	    			X.passTurn();
-	    			ArrayList<Lane> lanesAfter = new ArrayList<>(X.getOriginalLanes());
+        refreshBattlefield = () -> {
+	    	ArrayList<Lane> lanesAfter = new ArrayList<>(X.getOriginalLanes());
 					PassTurnAnime(lanesAfter, laneViews);
 					checkLostLanes(lanesAfter,laneViews);
 		    		leftSide1.setText("Score: "+X.getScore()+"\nTurn: "+X.getNumberOfTurns()+"\nPhase: "+X.getBattlePhase()+"\nResources: "+X.getResourcesGathered());
@@ -702,6 +709,16 @@ public class Main extends Application{
 		    		leftSide4.setText("Lane 3"+"\nDanger Level: "+lane3.getDangerLevel()+"\nWall 3 Health: "+lane3.getLaneWall().getCurrentHealth()+"/"+lane3.getLaneWall().getBaseHealth()+"("+((100*lane3.getLaneWall().getCurrentHealth())/lane3.getLaneWall().getBaseHealth())+"%)");
 		    		leftSide5.setText("Lane 4"+"\nDanger Level: "+lane4.getDangerLevel()+"\nWall 4 Health: "+lane4.getLaneWall().getCurrentHealth()+"/"+lane4.getLaneWall().getBaseHealth()+"("+((100*lane4.getLaneWall().getCurrentHealth())/lane4.getLaneWall().getBaseHealth())+"%)");
 					leftSide6.setText("Lane 5"+"\nDanger Level: "+lane5.getDangerLevel()+"\nWall 5 Health: "+lane5.getLaneWall().getCurrentHealth()+"/"+lane5.getLaneWall().getBaseHealth()+"("+((100*lane5.getLaneWall().getCurrentHealth())/lane5.getLaneWall().getBaseHealth())+"%)");
+	    	if (X.isGameOver() || X.getLanes().isEmpty()) {
+	    		GameOver(primaryStage, X.getScore());
+	    	}
+        };
+
+        passTurn.setOnAction(new EventHandler<ActionEvent>() {
+	    	public void handle(ActionEvent event) { 
+	    		if(!X.isGameOver()&&!X.getLanes().isEmpty()) {
+	    			X.passTurn();
+	    			refreshBattlefield.run();
 	    		}else {
 	    			try {
 	    				GameOver(primaryStage, X.getScore());
@@ -1098,7 +1115,12 @@ public class Main extends Application{
 					x.purchaseWeapon(code,x.getOriginalLanes().get(selectedValue));
 					picklane.close();
 					ArrayList<Lane> lanes = new ArrayList<>(x.getOriginalLanes());
-					WeaponShop(x,lanes, weaponViews);
+					// Buying a weapon also plays a turn, so redraw the battlefield now
+					WeaponWall(lanes, weaponViews);
+					refreshBattlefield.run();
+					if (!x.isGameOver() && !x.getLanes().isEmpty()) {
+						WeaponShop(x,lanes, weaponViews);
+					}
 				} catch (InsufficientResourcesException e) {
 					// TODO Auto-generated catch block
 					errorLog("Unsuccessful Purchase","Not enough resources");
