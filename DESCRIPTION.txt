@@ -1,0 +1,5 @@
+Description:
+Turn-based lane tower-defense game in Java & JavaFX: 4 titan types, 4 weapons with different targeting, escalating battle phases and a resource economy.
+
+Topics:
+java  javafx  game  tower-defense  oop
