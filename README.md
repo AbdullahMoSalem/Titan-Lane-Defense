@@ -3,7 +3,6 @@
 A turn-based, lane-based tower-defense game written in Java with a JavaFX interface. Titans march down several lanes towards the walls; you spend resources on weapons for each lane and try to hold out as long as possible. The game ends when every lane's wall has fallen.
 
 > Built as a university course project at the German University in Cairo.
-> Team: [add teammates' names, or remove this line if it was solo work]
 
 ![Gameplay screenshot](screenshots/gameplay.png)
 <!-- Add a real gameplay screenshot at screenshots/gameplay.png -->
